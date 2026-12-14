@@ -1,0 +1,99 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.17.21'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = 'com.hristrix'
+base { archivesName = 'personage-standalone' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Bundles Fabric API as nested jars so the mod runs without a separate Fabric API install.
+    include "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+    // The public API stays a separate nested mod (personage_api), as in the original 1.9.2 jar.
+    implementation project(':api')
+    include project(':api')
+
+    testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '1000']
+}
+
+processResources {
+    def props = [
+        version: project.version,
+        loader_version: project.loader_version,
+        minecraft_version: project.minecraft_version,
+        fabric_api_version: project.fabric_api_version.split('\\+')[0],
+        api_version: project.api_version.split('\\+')[0]
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+// Fabric Loader JUnit boots Knot on the client side by default; run the suite again on the
+// dedicated-server side so server-only class loading and the client/server mixin split are both exercised.
+test {
+    useJUnitPlatform()
+    systemProperty 'fabric.side', 'client'
+}
+
+tasks.register('testServer', Test) {
+    description = 'Runs the unit tests with Fabric Loader in the dedicated-server environment.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    systemProperty 'fabric.side', 'server'
+    shouldRunAfter test
+}
+check.dependsOn testServer
+
+// Minecraft writes logs/ into the working directory; keep test output out of the project root.
+tasks.withType(Test).configureEach {
+    def dir = layout.buildDirectory.dir("junit-run/${name}").get().asFile
+    workingDir = dir
+    doFirst { dir.mkdirs() }
+    // TranslationTest checks that every translation key in the Java sources exists.
+    systemProperty 'personage.sources', file('src/main/java').absolutePath
+    inputs.dir('src/main/java')
+}
+
+// Client game test (src/gametest): drives the real RP screens in singleplayer and against a dedicated server.
+// It is not part of `build`. Running it starts Minecraft worlds, which requires accepting the Minecraft EULA
+// (https://aka.ms/MinecraftEULA); that is never done implicitly:
+//   gradlew runClientGameTest -PacceptMinecraftEula=true
+def minecraftEulaAccepted = providers.gradleProperty('acceptMinecraftEula').map { it.toBoolean() }.getOrElse(false)
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'personage-gametest'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = minecraftEulaAccepted
+    }
+}
+tasks.named('runClientGameTest') {
+    doFirst {
+        if (!minecraftEulaAccepted) {
+            throw new GradleException('runClientGameTest starts Minecraft worlds. Read https://aka.ms/MinecraftEULA and rerun with -PacceptMinecraftEula=true to accept it.')
+        }
+    }
+}
+
+jar { from('LICENSE') }

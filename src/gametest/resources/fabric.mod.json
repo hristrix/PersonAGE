@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "personage-gametest",
+  "version": "1.0.0",
+  "name": "PersonAGE client game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.hristrix.personage.client.RpClientGameTest"]
+  },
+  "depends": {
+    "personage": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

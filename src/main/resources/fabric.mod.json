@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "personage",
+  "version": "${version}",
+  "name": "PersonAGE",
+  "description": "RP characters, professions, progression and villages",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.hristrix.personage.RpMod"
+    ],
+    "personage:api": [
+      "com.hristrix.personage.RpApiProvider"
+    ],
+    "client": [
+      "com.hristrix.personage.client.RpClient"
+    ]
+  },
+  "mixins": [
+    "personage.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "personage_api": ">=${api_version} <2.0.0",
+    "fabric-api": ">=${fabric_api_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=25"
+  },
+  "suggests": {
+    "moretools": "*"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:goat_horn",
+    "minecraft:emerald"
+  ],
+  "result": {
+    "id": "minecraft:goat_horn",
+    "components": {
+      "minecraft:instrument": "personage:merchant_vex"
+    }
+  }
+}
