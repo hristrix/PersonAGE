@@ -166,6 +166,11 @@ public final class Profession {
       return this.base[stat.ordinal()];
    }
 
+   /** Whether the class may be chosen as a second class. */
+   public boolean canBeSecondary() {
+      return this.secondary;
+   }
+
    public boolean acceptsSecondary(Profession other) {
       return other != null && other != this && other.secondary;
    }

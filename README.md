@@ -238,7 +238,7 @@ world and no EULA. All pass on 26.3 with Fabric Loader 0.20.1 and Java 25:
 | `characters.json`: empty start, round trip (Cyrillic, heroes, cities, zones), atomic write, schema-1 migration and backup, corrupt file left untouched | pass | pass |
 | Level curve (golden values and consistency up to level 50) | pass | pass |
 | City colour names, values and order accepted by the server | pass | n/a |
-| Translations: `bg_bg` and `en_us` have the same 788 keys and placeholders, no lone `%`; every key used in code, skill trees and quests exists; city notices and quest requirements retain translation keys | pass | pass |
+| Translations: `bg_bg` and `en_us` have the same 823 keys and placeholders, no lone `%`; every key used in code, skill trees and quests exists; city notices and quest requirements retain translation keys | pass | pass |
 | Example add-on: class, quest and data pack quest load; a character with an add-on class is saved, and kept if the add-on is removed; invalid content is rejected with a reason | pass | pass |
 | Example add-on: menu tab and its key binding are found, a duplicate is refused | pass | n/a |
 | `personage-server.json`: defaults, write/read round trip, edited and missing values, rejection of typos, out-of-range values, min > max, unknown time zones and missing languages | pass | pass |

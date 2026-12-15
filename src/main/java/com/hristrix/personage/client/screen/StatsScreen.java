@@ -454,8 +454,13 @@ public final class StatsScreen extends Screen {
       Cut c = new Cut(content);
       Cut title = new Cut(c.top(Ui.LINE, 6));
       if (role.equals(Profession.MERCHANT.name())) {
-         int timers = this.font.width(RpTheme.t("personage.skills.summon_timers", RpTheme.t("personage.time.seconds_short", "00"), RpTheme.t("personage.time.seconds_short", "00"))) + 8;
-         this.ui.text(title.right(Math.min(timers, title.width() / 2), 8), () -> {
+         // Room for the widest state of both timers: "ready" or three digits (the Ravager's cooldown is 180 s).
+         String ready = RpTheme.t("personage.skills.ready");
+         String seconds = RpTheme.t("personage.time.seconds_short", "000");
+         String widest = this.font.width(ready) > this.font.width(seconds) ? ready : seconds;
+         int timers = this.font.width(RpTheme.t("personage.skills.summon_timers", widest, widest)) + 2;
+         int points = this.font.width(RpTheme.t("personage.skills.free_points", roleName(role), "00")) + 2;
+         this.ui.text(title.right(Math.min(timers, Math.max(title.width() / 2, title.width() - points - 8)), 8), () -> {
             RpNetwork.View now = RpClient.view;
             return now == null ? "" : RpTheme.t("personage.skills.summon_timers", timer(now, "vex"), timer(now, "ravager"));
          }, RpTheme.GREEN, Ui.Align.RIGHT);

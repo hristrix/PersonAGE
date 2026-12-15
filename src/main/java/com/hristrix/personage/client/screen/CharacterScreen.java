@@ -1,6 +1,7 @@
 package com.hristrix.personage.client.screen;
 
 import com.hristrix.personage.character.Profession;
+import com.hristrix.personage.character.SkillTrees;
 import com.hristrix.personage.character.SpawnZone;
 import com.hristrix.personage.client.RpClient;
 import com.hristrix.personage.client.ui.Cut;
@@ -13,13 +14,17 @@ import com.hristrix.personage.client.ui.SpawnAtlas;
 import com.hristrix.personage.client.ui.Ui;
 import com.hristrix.personage.data.RpConfig;
 import com.hristrix.personage.network.RpNetwork;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Items;
 
 /**
@@ -227,10 +232,7 @@ public final class CharacterScreen extends Screen {
          });
          button.selected(job == chosen);
          button.active = !this.pickingSecondary || this.primary.acceptsSecondary(job);
-         String[][] tree = com.hristrix.personage.character.SkillTrees.rows(job.name());
-         if (tree.length > 0 && tree[0][3] != null) {
-            button.hint(Component.literal(job.displayName() + "\n" + RpTheme.t(tree[0][3])));
-         }
+         button.hint(this.classGuide(job));
       }
 
       this.action(bottom, RpTheme.t(this.replacement ? "personage.character.save_class" : "personage.character.next"), RpButton.Style.PRIMARY, () -> {
@@ -251,6 +253,45 @@ public final class CharacterScreen extends Screen {
             this.rebuild();
          });
       }
+   }
+
+   /** Tooltip of a class: what it is for, what only it can do, its skill paths and what it gives as main or second class. */
+   private Component classGuide(Profession job) {
+      MutableComponent guide = Component.literal(job.displayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+      if (job.builtIn()) {
+         String key = "personage.class." + job.name().toLowerCase(Locale.ROOT);
+         line(guide, RpTheme.t(key + ".about"), ChatFormatting.WHITE);
+         line(guide, RpTheme.t("personage.class.only", RpTheme.t(key + ".only")), ChatFormatting.GREEN);
+         line(guide, RpTheme.t("personage.class.paths", RpTheme.t(key + ".paths")), ChatFormatting.AQUA);
+      } else {
+         String[][] tree = SkillTrees.rows(job.name());
+         if (job.description() != null) {
+            line(guide, RpTheme.t(job.description()), ChatFormatting.WHITE);
+         }
+         if (tree.length > 1) {
+            line(guide, RpTheme.t("personage.class.paths", RpTheme.t(tree[0][1]) + " · " + RpTheme.t(tree[1][1])), ChatFormatting.AQUA);
+         }
+      }
+      boolean mainOnly = !job.canBeSecondary();
+      if (this.pickingSecondary && !mainOnly) {
+         line(guide, RpTheme.t("personage.class.second"), ChatFormatting.GRAY);
+      } else if (!this.pickingSecondary) {
+         List<Object> stats = new ArrayList<>();
+         for (Profession.Stat stat : Profession.Stat.values()) {
+            stats.add(stat.shortText().component());
+            stats.add(job.base(stat, this.ranged));
+         }
+         line(guide, RpTheme.t("personage.class.stats", stats.toArray()), ChatFormatting.GRAY);
+      }
+      if (mainOnly) {
+         line(guide, RpTheme.t("personage.class.main_only"), ChatFormatting.YELLOW);
+      }
+      return guide;
+   }
+
+   private static void line(MutableComponent guide, String text, ChatFormatting color) {
+      // The title is bold and its style is inherited, so every line switches bold off.
+      guide.append(Component.literal("\n" + text).withStyle(style -> style.withColor(color).withBold(false)));
    }
 
    private void turnJobs(int step) {
