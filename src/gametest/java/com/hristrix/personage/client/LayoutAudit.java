@@ -1,11 +1,14 @@
 package com.hristrix.personage.client;
 
-import com.hristrix.personage.CityWire;
-import com.hristrix.personage.Experience;
-import com.hristrix.personage.Profession;
-import com.hristrix.personage.QuestCatalog;
-import com.hristrix.personage.RpNetwork;
-import com.hristrix.personage.RpText;
+import com.hristrix.personage.character.Experience;
+import com.hristrix.personage.character.Profession;
+import com.hristrix.personage.city.CityWire;
+import com.hristrix.personage.client.screen.CharacterScreen;
+import com.hristrix.personage.client.screen.CityPanel;
+import com.hristrix.personage.client.screen.StatsScreen;
+import com.hristrix.personage.network.RpNetwork;
+import com.hristrix.personage.quest.QuestCatalog;
+import com.hristrix.personage.text.RpText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;

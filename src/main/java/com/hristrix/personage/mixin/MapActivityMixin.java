@@ -1,6 +1,6 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.XpActions;
+import com.hristrix.personage.gameplay.XpActions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;

@@ -1,6 +1,6 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.Automation;
+import com.hristrix.personage.gameplay.Automation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;

@@ -30,4 +30,7 @@ processResources {
     filesMatching('fabric.mod.json') { expand props }
 }
 
+// The API has nothing to run on its own; without this, `gradlew runClient` also opens a second game window.
+tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach { enabled = false }
+
 jar { from(rootProject.file('LICENSE')) }

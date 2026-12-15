@@ -1,7 +1,7 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.RpNetwork;
 import com.hristrix.personage.client.RpRenderHeight;
+import com.hristrix.personage.network.RpNetwork;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;

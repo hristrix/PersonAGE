@@ -1,5 +1,6 @@
 package com.hristrix.personage;
 
+import com.hristrix.personage.data.RpConfig;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;

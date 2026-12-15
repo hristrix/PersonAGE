@@ -10,7 +10,7 @@
       "com.hristrix.personage.RpMod"
     ],
     "personage:api": [
-      "com.hristrix.personage.RpApiProvider"
+      "com.hristrix.personage.integration.RpApiProvider"
     ],
     "client": [
       "com.hristrix.personage.client.RpClient"

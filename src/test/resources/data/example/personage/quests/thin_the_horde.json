@@ -1,0 +1,10 @@
+{
+  "class": "personage:warrior",
+  "title": "Thin the horde",
+  "description": "Defeat 20 zombies.",
+  "objective": "personage:kill",
+  "detail": "minecraft:zombie",
+  "goal": 20,
+  "reward": 2400,
+  "min_level": 5
+}

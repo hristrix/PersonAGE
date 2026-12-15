@@ -1,8 +1,8 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.Experience;
-import com.hristrix.personage.StatPassives;
-import com.hristrix.personage.XpActions;
+import com.hristrix.personage.ability.StatPassives;
+import com.hristrix.personage.character.Experience;
+import com.hristrix.personage.gameplay.XpActions;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.BlockPos;

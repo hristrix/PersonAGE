@@ -1,5 +1,8 @@
 package com.hristrix.personage;
 
+import com.hristrix.personage.character.Profession;
+import com.hristrix.personage.character.Progression;
+import com.hristrix.personage.data.RpData;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;

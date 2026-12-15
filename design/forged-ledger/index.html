@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PersonAGE — The Forged Ledger</title>
+  <link rel="stylesheet" href="theme.css">
+  <script defer src="native-data.js"></script>
+  <script defer src="concept.js"></script>
+</head>
+<body>
+  <div class="presentation">
+    <header class="presentation-header">
+      <div><p class="eyebrow">PERSONAGE / INTERFACE STUDY 01</p><h1>The Forged Ledger<span>.</span></h1><p>A character worth remembering. An interface built to last.</p></div>
+      <div class="review-controls"><span class="concept-label">INTERACTIVE CONCEPT · SAMPLE DATA</span><div><button id="creation-toggle">Character creation</button><button id="language" title="Preview Bulgarian native content">EN / БГ</button><button id="reset">Reset demo</button></div></div>
+    </header>
+    <main class="ledger" id="ledger" aria-label="PersonAGE interface concept">
+      <i class="corner tl" aria-hidden="true"></i><i class="corner tr" aria-hidden="true"></i><i class="corner bl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+      <header class="character-header">
+        <div class="crest"><img src="assets/iron_sword.png" alt=""></div>
+        <div class="identity"><span class="eyebrow" id="dossier-label">CHARACTER DOSSIER</span><h2 id="character-name">Marin of the Vale</h2><p id="character-meta">Warrior <span>/</span> Miner <span>·</span> 175 cm</p></div>
+        <div class="level"><span class="level-number">28</span><div><span class="eyebrow" id="level-label">ROLEPLAY LEVEL</span><div class="xp-copy"><span>4,680 / 7,200 XP</span><span>65%</span></div><div class="meter"><i style="width:65%"></i></div></div></div>
+        <button class="close" id="close" aria-label="Close dossier">×</button>
+      </header>
+      <div class="ledger-body">
+        <nav class="navigation" aria-label="Dossier sections" id="navigation"></nav>
+        <section class="workspace" id="workspace" aria-label="Selected dossier section"></section>
+      </div>
+      <footer class="ledger-footer"><span id="status" role="status">Local concept · explore the dossier</span><div><span class="footer-hint">Changes save on close</span><button id="save"><kbd>K</kbd> Save & close</button></div></footer>
+    </main>
+    <div class="design-notes">
+      <div><span>01 / MATERIAL</span><h3>Leather. Copper. Quiet gold.</h3><p>A stepped metal rim, inset leather, and reinforced corners give the dossier a crafted silhouette.</p></div>
+      <div><span>02 / CLARITY</span><h3>Every state has a shape.</h3><p>Ranks, locks, active tabs, and pending points stay distinct. Gold is reserved for focus and action.</p></div>
+      <div><span>03 / CONTINUITY</span><h3>Still unmistakably PersonAGE.</h3><p>Native item art, real skill descriptions, all four sections. Built around the existing RP systems.</p></div>
+    </div>
+    <details class="review-notes"><summary>Native comparison & implementation requirements</summary><p>This is a browser design study, not a modified Minecraft build. Values are illustrative. English/Bulgarian switches native labels and skill descriptions; presentation copy is English. See <a href="README.md">the design specification</a> for full parity requirements, compact layouts, frame tokens, and remaining validation.</p><div class="baseline"><figure><img src="assets/native-skills.png" alt="Existing PersonAGE skills screen from the native game test, including Minecraft notification overlays"><figcaption>Native skills · 550×310 GUI pixels · existing test capture</figcaption></figure><figure><img src="assets/native-city.png" alt="Existing PersonAGE city screen"><figcaption>Native city · existing test capture</figcaption></figure></div></details>
+  </div>
+  <dialog id="modal"><form method="dialog"><button class="modal-close" aria-label="Close preview">×</button></form><div id="modal-body"></div></dialog>
+</body>
+</html>

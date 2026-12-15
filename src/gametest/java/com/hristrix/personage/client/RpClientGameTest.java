@@ -1,5 +1,8 @@
 package com.hristrix.personage.client;
 
+import com.hristrix.personage.client.screen.CharacterScreen;
+import com.hristrix.personage.client.screen.StatsScreen;
+import com.hristrix.personage.client.ui.CityColorWheel;
 import com.hristrix.personage.GameTestProbe;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.lang.reflect.Field;
@@ -82,6 +85,10 @@ public class RpClientGameTest implements FabricClientGameTest {
          String heroes = world.getServer().computeOnServer(GameTestProbe::heroes);
          log("server heroes: " + heroes);
          this.check("server hero", true, heroes.contains("Иван Тестов|179|NOBLE|MINER"));
+         // Successful creation opens the dossier. Close it before testing the in-world key binding.
+         context.waitFor(client -> client.gui.screen() instanceof StatsScreen, 200);
+         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+         context.waitFor(client -> client.gui.screen() == null, 100);
          this.shot(context, "in-world-after-create");
 
          // K opens the RP menu.
@@ -103,6 +110,7 @@ public class RpClientGameTest implements FabricClientGameTest {
          this.click(context, "Създай свое село");
          this.click(context, "Име на града");
          context.getInput().typeChars("Пловдив");
+         this.cityColors(context);
          this.shot(context, "city-found-form");
          this.click(context, "Основи село");
          for (int i = 0; i < 20 && !world.getServer().computeOnServer(GameTestProbe::villages).contains("Пловдив"); i++) {
@@ -172,6 +180,8 @@ public class RpClientGameTest implements FabricClientGameTest {
             context.getInput().pressKey(InputConstants.KEY_K);
             context.waitFor(client -> client.gui.screen() instanceof StatsScreen, 200);
          }
+
+         this.allocations(context);
 
          this.click(context, "Skills");
          this.shot(context, "dedicated-skills-en");
@@ -284,9 +294,119 @@ public class RpClientGameTest implements FabricClientGameTest {
    }
 
    private void shot(ClientGameTestContext context, String name) {
+      // Capture the mod, without unrelated chat-verification/tutorial toast overlays.
+      context.runOnClient(client -> client.gui.toastManager().clear());
+      context.getInput().setCursorPos(0, 0);
       context.waitTicks(3);
       Path path = context.takeScreenshot(String.format("%02d-%s", ++this.shot, name));
       log("screenshot " + path);
+   }
+
+   /** Real input and a real server: the visual redesign must preserve draft and commit behavior. */
+   private void allocations(ClientGameTestContext context) {
+      this.click(context, "Combat profile");
+      String stats = this.privateField(context, "statDraft");
+      this.click(context, "+");
+      this.check("stat allocation changes draft", false, stats.equals(this.privateField(context, "statDraft")));
+      this.click(context, "−");
+      this.check("stat refund restores draft", stats, this.privateField(context, "statDraft"));
+
+      this.click(context, "Skills");
+      int initial = context.computeOnClient(c -> RpClient.view.skills()[0]);
+      String skills = this.privateField(context, "skillDrafts");
+      String first = this.firstSkill(context);
+      this.click(context, first);
+      this.check("skill click changes draft", false, skills.equals(this.privateField(context, "skillDrafts")));
+      this.check("skill draft not sent early", initial, context.computeOnClient(c -> RpClient.view.skills()[0]));
+      String invested = this.privateField(context, "skillDrafts");
+      this.click(context, this.firstSkill(context));
+      this.check("left-click with no free points preserves draft", invested, this.privateField(context, "skillDrafts"));
+      context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+      context.waitTicks(3);
+      this.check("right-click refunds draft", skills, this.privateField(context, "skillDrafts"));
+
+      context.getInput().scroll(1);
+      context.waitTicks(3);
+      this.check("wheel invests skill", false, skills.equals(this.privateField(context, "skillDrafts")));
+      context.getInput().scroll(-1);
+      context.waitTicks(3);
+      this.check("wheel refunds draft", skills, this.privateField(context, "skillDrafts"));
+
+      String refunded = this.firstSkill(context);
+      context.runOnClient(c -> c.gui.screen().setFocused(find(c, refunded)));
+      context.getInput().pressKey(InputConstants.KEY_RETURN);
+      context.waitTicks(3);
+      this.check("keyboard invests skill", false, skills.equals(this.privateField(context, "skillDrafts")));
+      context.getInput().pressKey(InputConstants.KEY_K);
+      context.waitFor(c -> c.gui.screen() == null && RpClient.view.skills()[0] == initial + 1, 200);
+      this.check("K commits skill to server", initial + 1, context.computeOnClient(c -> RpClient.view.skills()[0]));
+      context.getInput().pressKey(InputConstants.KEY_K);
+      context.waitFor(c -> c.gui.screen() instanceof StatsScreen, 200);
+      this.click(context, "Skills");
+      String committed = this.privateField(context, "skillDrafts");
+      this.click(context, this.firstSkill(context)); // No free points: left-click must not allocate.
+      context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+      context.waitTicks(3);
+      this.check("committed skills cannot be refunded", committed, this.privateField(context, "skillDrafts"));
+
+      context.getInput().resizeWindow(1100, 620);
+      context.waitTicks(3);
+      this.click(context, "Combat profile");
+      int initialStat = context.computeOnClient(c -> RpClient.view.stats().get("STR"));
+      this.click(context, "+");
+      this.click(context, context.computeOnClient(c -> Component.translatable("personage.ledger.save_close").getString()));
+      context.waitFor(c -> c.gui.screen() == null && RpClient.view.stats().get("STR") == initialStat + 1, 200);
+      this.check("footer commits stat to server", initialStat + 1, context.computeOnClient(c -> RpClient.view.stats().get("STR")));
+      context.getInput().pressKey(InputConstants.KEY_K);
+      context.waitFor(c -> c.gui.screen() instanceof StatsScreen, 200);
+   }
+
+   /** Exercise every sector, then keyboard wraparound; finish on the founding flow's gold colour. */
+   private void cityColors(ClientGameTestContext context) {
+      for (int i = 0; i < CityColorWheel.COLORS.length; i++) {
+         final int index = i;
+         double[] pos = context.computeOnClient(client -> {
+            CityColorWheel wheel = colorWheel(client);
+            double scale = (double)client.getWindow().getScreenWidth() / client.getWindow().getGuiScaledWidth();
+            double angle = index * Math.PI / 8.0;
+            return new double[]{
+               (wheel.getX() + wheel.getWidth() * (0.5 + Math.sin(angle) * 0.38)) * scale,
+               (wheel.getY() + wheel.getHeight() * (0.5 - Math.cos(angle) * 0.38)) * scale
+            };
+         });
+         context.getInput().setCursorPos(pos[0], pos[1]);
+         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+         this.check("city colour sector " + i, true, context.computeOnClient(c -> colorWheel(c).getMessage().getString()
+            .equals(Component.translatable("personage.city.color_wheel", CityColorWheel.name(index)).getString())));
+      }
+      context.runOnClient(c -> c.gui.screen().setFocused(colorWheel(c)));
+      context.getInput().pressKey(InputConstants.KEY_RIGHT);
+      this.checkCityColor(context, 0, "city colour right wraps");
+      context.getInput().pressKey(InputConstants.KEY_LEFT);
+      this.checkCityColor(context, 15, "city colour left wraps");
+      for (int i = 0; i < 3; i++) {
+         context.getInput().pressKey(InputConstants.KEY_RIGHT);
+      }
+      this.checkCityColor(context, 2, "city colour restored to gold");
+   }
+
+   private void checkCityColor(ClientGameTestContext context, int index, String what) {
+      this.check(what, true, context.computeOnClient(c -> colorWheel(c).getMessage().getString()
+         .equals(Component.translatable("personage.city.color_wheel", CityColorWheel.name(index)).getString())));
+   }
+
+   private static CityColorWheel colorWheel(Minecraft client) {
+      return client.gui.screen().children().stream().filter(CityColorWheel.class::isInstance)
+         .map(CityColorWheel.class::cast).findFirst().orElseThrow();
+   }
+
+   private String firstSkill(ClientGameTestContext context) {
+      return context.computeOnClient(c -> {
+         String description = Component.translatable("personage.skill.warrior.0.4").getString();
+         return c.gui.screen().children().stream().filter(child -> child instanceof AbstractWidget)
+            .map(child -> ((AbstractWidget)child).getMessage().getString())
+            .filter(label -> label.startsWith(description)).findFirst().orElseThrow();
+      });
    }
 
    private void selectAll(ClientGameTestContext context) {
@@ -374,13 +494,14 @@ public class RpClientGameTest implements FabricClientGameTest {
    private String privateField(ClientGameTestContext context, String name) {
       return context.computeOnClient(client -> {
          Screen screen = client.gui.screen();
-         if (!(screen instanceof CharacterScreen)) {
+         if (!(screen instanceof CharacterScreen) && !(screen instanceof StatsScreen)) {
             return "<screen " + (screen == null ? "none" : screen.getClass().getSimpleName()) + ">";
          }
          try {
-            Field field = CharacterScreen.class.getDeclaredField(name);
+            Field field = screen.getClass().getDeclaredField(name);
             field.setAccessible(true);
-            return String.valueOf(field.get(screen));
+            Object value = field.get(screen);
+            return value instanceof int[][] matrix ? java.util.Arrays.deepToString(matrix) : String.valueOf(value);
          } catch (ReflectiveOperationException e) {
             return "<" + e + ">";
          }

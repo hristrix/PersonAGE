@@ -1,5 +1,6 @@
 package com.hristrix.personage.client;
 
+import com.hristrix.personage.client.ui.CityColorWheel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -31,7 +32,7 @@ class CityColorCompatibilityTest {
    @Test
    void wheelMatchesTheLegacyColourNamesOrderAndValues() throws Exception {
       assumeTrue(FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT, "client-only widget");
-      Field field = Class.forName("com.hristrix.personage.RpCommands").getDeclaredField("COLORS");
+      Field field = Class.forName("com.hristrix.personage.command.RpCommands").getDeclaredField("COLORS");
       field.setAccessible(true);
       @SuppressWarnings("unchecked")
       Set<String> allowed = (Set<String>)field.get(null);

@@ -26,7 +26,7 @@ merchant horns.
 |---|---|
 | Author | Hristrix |
 | Mod ID / version | `personage` `1.9.2+mc26.3` |
-| Bundled API | `personage_api` `1.1.0+mc26.3` (nested jar) |
+| Bundled API | `personage_api` `1.2.0+mc26.3` (nested jar) |
 | Minecraft | 26.3 exactly |
 | Java | 25 or newer |
 | Fabric Loader | 0.20.1 or newer |
@@ -55,8 +55,9 @@ tools. When it is absent, the log shows one harmless line at startup:
 
 ### Controls and commands
 
-* **K** opens the RP menu: character creation, stats, skill trees, journal and city panel. Rebind it under
-  *Options → Controls → Key Binds → PersonAGE*.
+* **K** opens and closes the RP menu: character creation, stats, skill trees, journal and city panel.
+* Every key is a normal key binding under *Options → Controls → Key Binds → PersonAGE*, and the menu shows the key you
+  chose. *Open skills*, *Open city* and *Open journal* have no key until you set one.
 * `/rp` shows your character. Player subcommands: `point`, `passive`, `invis`, and the city commands `found`,
   `invite`, `accept`, `leave`, `vote`, `transfer`, `kick`.
 * `/rp admin …` (`xp`, `xptest`, `quest`, `retire`, `zone`, `site`, `landmark`, `encounter`) needs operator
@@ -66,6 +67,8 @@ tools. When it is absent, the log shows one harmless line at startup:
 
 All RP screens share one layout system:
 
+* The Forged Ledger theme uses a copper frame, recessed panels, gold selections and a distinct ivory keyboard-focus
+  outline. Larger windows show a persistent skill description, larger stat totals and a save-and-close footer.
 * Each screen is split into fixed areas (header, tab column, content, action row, status line), so text, buttons
   and icons never overlap, down to the smallest Minecraft window (320×240 GUI pixels).
 * All buttons share one style. Tabs and segmented choices (main/second tree, spec I/II, poll choices) show the
@@ -86,6 +89,10 @@ Text is shown in each player's **Minecraft language** (*Options → Language*):
 
 The server sends translation keys rather than finished text, so players on the same server can use different
 languages.
+
+Equipment actions, stat abbreviations and summaries, compass directions, and admin-command feedback also use
+translation keys. Horn and summoned-mob names reuse Minecraft's translations. Quest stat requirements keep their
+translation keys across the network; older plain-text requirements remain readable.
 
 All texts are in `src/main/resources/assets/personage/lang/`: menus, chat and overlay messages, quests, skill-tree
 descriptions, tooltips, class names, colours and the merchant horns. The skill-tree file
@@ -149,14 +156,17 @@ All RP data lives in **`<world>/personage/characters.json`**.
 
 ## PersonAGE API (for other mods)
 
-Other mods integrate through:
+PersonAGE can be extended without changing it. **[docs/EXTENDING.md](docs/EXTENDING.md)** is the full guide.
 
-* mod id `personage_api`, version line 1.1.x (declare e.g. `>=1.1.0 <2.0.0`)
-* package `com.hristrix.personage.api` (`RpApi`, `DungeonXpApi`)
-* entrypoint `personage:api`
+| Add | How |
+|---|---|
+| Daily quests | JSON in a data pack (`data/<namespace>/personage/quests/`), or Java |
+| Character classes with a skill tree | entrypoint `personage:content` |
+| Tabs in the RP menu | entrypoint `personage:client_content` |
+| Own rules, XP, zones, quest progress | `RpApi` on the server |
 
-The API is a separate nested jar, so mods can depend on it without depending on the full mod. Build it on its own
-from `api/` (see below).
+The API is a separate nested mod, `personage_api` (package `com.hristrix.personage.api`), so mods can depend on it
+without depending on the full mod. Declare `>=1.2.0 <2.0.0` for the features above. Mods made for 1.1 keep working.
 
 ## Building from source
 
@@ -174,7 +184,7 @@ gradlew.bat build
 |---|---|
 | `build/libs/personage-standalone-1.9.2+mc26.3.jar` | The mod to install (includes Fabric API and the API mod) |
 | `build/libs/personage-standalone-1.9.2+mc26.3-sources.jar` | Mod sources |
-| `api/build/libs/personage-api-1.1.0+mc26.3.jar` | The API alone, for mods that compile against it |
+| `api/build/libs/personage-api-1.2.0+mc26.3.jar` | The API alone, for mods that compile against it |
 
 Development launches: `gradlew runClient` and `gradlew runServer` (`runServer` starts a world only after you accept
 the EULA in `run/eula.txt`).
@@ -182,14 +192,28 @@ the EULA in `run/eula.txt`).
 ## Project layout
 
 ```
-api/                                     personage_api mod (RpApi, DungeonXpApi)
+api/                                     personage_api mod: RpApi, content/ (classes, quests), client/ (menu tabs)
+docs/EXTENDING.md                        guide for add-on authors
 src/main/java/com/hristrix/personage/    the mod
   RpMod                                  server entrypoint
-  RpApiProvider                          API entrypoint
+  ability/                               passive talents, potions, horns
+  character/                             classes, skill trees, XP and levels, start zones
+  city/                                  cities, elections, polls
+  client/                                client entrypoint (RpClient), key bindings (RpKeys)
+    screen/                              character screen, RP menu, city panel
+    ui/                                  theme, layout and widgets, add-on tabs
+  command/                               /rp
+  content/                               loads add-on classes and quests, and data pack quests
+  data/                                  save file and server settings
+  gameplay/                              item rules, XP actions, automation
+  integration/                           the API implementation and the dungeon bridge
   mixin/                                 65 mixins
-  client/                                client entrypoint (RpClient) and screens
+  network/                               packets
+  quest/                                 quest catalogue and daily board
+  text/                                  translatable text
 src/main/resources/assets/personage/     items, models, textures, lang files
-src/test/java/                           Fabric Loader JUnit tests
+src/test/java/com/example/personage/     example add-on, loaded by the tests
+src/test/java/com/hristrix/personage/    Fabric Loader JUnit tests
 src/gametest/                            client game test
 ```
 
@@ -206,11 +230,13 @@ world and no EULA. All pass on 26.3 with Fabric Loader 0.20.1 and Java 25:
 | Test | Client | Server |
 |---|---|---|
 | All 65 mixins apply to their 26.3 targets (every injector is `require = 1`; MoreTools skipped as optional) | 65/65 | 61/61 (4 are client-only) |
-| `personage_api` loads as a separate mod at 1.1.0+mc26.3; `personage:api` provider found; Fabric API present | pass | pass |
+| `personage_api` loads as a separate mod at 1.2.0+mc26.3; `personage:api` provider found; Fabric API present | pass | pass |
 | `characters.json`: empty start, round trip (Cyrillic, heroes, cities, zones), atomic write, schema-1 migration and backup, corrupt file left untouched | pass | pass |
 | Level curve (golden values and consistency up to level 50) | pass | pass |
 | City colour names, values and order accepted by the server | pass | n/a |
-| Translations: `bg_bg` and `en_us` have the same 724 keys and placeholders, no lone `%`; every key used in code, skill trees and quests exists; saved city notices encode and decode | pass | pass |
+| Translations: `bg_bg` and `en_us` have the same 787 keys and placeholders, no lone `%`; every key used in code, skill trees and quests exists; city notices and quest requirements retain translation keys | pass | pass |
+| Example add-on: class, quest and data pack quest load; a character with an add-on class is saved, and kept if the add-on is removed; invalid content is rejected with a reason | pass | pass |
+| Example add-on: menu tab is found, a duplicate is refused | pass | n/a |
 | `personage-server.json`: defaults, write/read round trip, edited and missing values, rejection of typos, out-of-range values, min > max, unknown time zones and missing languages | pass | pass |
 
 ### Client game test
@@ -224,8 +250,10 @@ dedicated server (in English). It starts worlds, so it runs only after you accep
 [Minecraft EULA](https://aka.ms/MinecraftEULA) explicitly. Screenshots go to
 `build/run/clientGameTest/screenshots`.
 
-It covers character creation, numeric field input (typing and pasting), every RP menu tab, founding a city, the
-items in the hotbar, saving on world close, and a layout check: at four window sizes (320×240, 427×240, 550×310,
+It covers character creation, numeric field input (typing and pasting), every RP menu tab, founding a city, all 16
+city colours and arrow-key wraparound, skill draft investment/refund by mouse and wheel, keyboard investment,
+K-to-close and footer-button server commits, protection of committed points, items in the hotbar, saving on world close, and a
+layout check: at four window sizes (320×240, 427×240, 550×310,
 534×300) and in both languages it opens every page with worst-case data and checks that nothing overlaps or leaves
 the window. Last run: 0 problems.
 

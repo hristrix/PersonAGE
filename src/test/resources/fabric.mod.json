@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "example",
+  "version": "1.0.0",
+  "name": "PersonAGE example add-on",
+  "environment": "*",
+  "entrypoints": {
+    "personage:content": ["com.example.personage.ExampleContent"],
+    "personage:client_content": ["com.example.personage.ExampleTab"]
+  },
+  "depends": {
+    "personage_api": ">=1.2.0 <2.0.0"
+  }
+}

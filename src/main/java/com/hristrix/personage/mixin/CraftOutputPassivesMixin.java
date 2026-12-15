@@ -1,6 +1,6 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.StatPassives;
+import com.hristrix.personage.ability.StatPassives;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

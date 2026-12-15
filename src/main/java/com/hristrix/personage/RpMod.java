@@ -1,5 +1,27 @@
 package com.hristrix.personage;
 
+import com.hristrix.personage.ability.CombatPassives;
+import com.hristrix.personage.ability.Horns;
+import com.hristrix.personage.ability.StatPassives;
+import com.hristrix.personage.character.Experience;
+import com.hristrix.personage.character.Profession;
+import com.hristrix.personage.character.Progression;
+import com.hristrix.personage.character.SkillTrees;
+import com.hristrix.personage.character.SpawnZone;
+import com.hristrix.personage.city.CityService;
+import com.hristrix.personage.city.CityWire;
+import com.hristrix.personage.command.RpCommands;
+import com.hristrix.personage.content.ContentLoader;
+import com.hristrix.personage.content.QuestPackLoader;
+import com.hristrix.personage.data.RpConfig;
+import com.hristrix.personage.data.RpData;
+import com.hristrix.personage.gameplay.Gameplay;
+import com.hristrix.personage.gameplay.HammerItems;
+import com.hristrix.personage.gameplay.XpActions;
+import com.hristrix.personage.integration.RpService;
+import com.hristrix.personage.network.RpNetwork;
+import com.hristrix.personage.quest.QuestCatalog;
+import com.hristrix.personage.text.RpText;
 import com.hristrix.personage.api.DungeonXpApi;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
@@ -47,11 +69,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class RpMod implements ModInitializer {
-   static final Logger LOG = LoggerFactory.getLogger("PersonAGE");
+   public static final Logger LOG = LoggerFactory.getLogger("PersonAGE");
    private static final Map<MinecraftServer, RpData> WORLDS = new WeakHashMap<>();
    private static final Map<UUID, Long> LAST_REQUEST = new HashMap<>();
 
    public void onInitialize() {
+      ContentLoader.load();
+      QuestPackLoader.register();
       HammerItems.register();
       PayloadTypeRegistry.serverboundPlay().register(RpNetwork.Request.ID, RpNetwork.Request.CODEC);
       PayloadTypeRegistry.clientboundPlay().register(RpNetwork.State.ID, RpNetwork.State.CODEC);
@@ -120,20 +144,20 @@ public final class RpMod implements ModInitializer {
       }
    }
 
-   static RpData data(MinecraftServer server) {
+   public static RpData data(MinecraftServer server) {
       return WORLDS.get(server);
    }
 
-   static RpData data(ServerPlayer player) {
+   public static RpData data(ServerPlayer player) {
       return data(server(player));
    }
 
-   static RpData.Hero hero(ServerPlayer player) {
+   public static RpData.Hero hero(ServerPlayer player) {
       RpData data = data(player);
       return data == null ? null : data.heroes.get(player.getUUID());
    }
 
-   static void save(MinecraftServer server) {
+   public static void save(MinecraftServer server) {
       RpData data = data(server);
       if (data != null) {
          try {
@@ -144,7 +168,7 @@ public final class RpMod implements ModInitializer {
       }
    }
 
-   static void refresh(MinecraftServer server) {
+   public static void refresh(MinecraftServer server) {
       List<ServerPlayer> online = server.getPlayerList().getPlayers();
       if (!online.isEmpty()) {
          ClientboundPlayerInfoUpdatePacket packet = new ClientboundPlayerInfoUpdatePacket(EnumSet.of(Action.UPDATE_DISPLAY_NAME), online);
@@ -166,7 +190,7 @@ public final class RpMod implements ModInitializer {
       return new RpNetwork.Name(hero.name, village == null ? "white" : village.color, hero.height);
    }
 
-   static void sync(ServerPlayer player, RpText message) {
+   public static void sync(ServerPlayer player, RpText message) {
       if (ServerPlayNetworking.canSend(player, RpNetwork.State.ID)) {
          RpData data = data(player);
          if (data != null) {
@@ -272,11 +296,11 @@ public final class RpMod implements ModInitializer {
       }
    }
 
-   static RpData.Zone zone(ServerPlayer player) {
+   public static RpData.Zone zone(ServerPlayer player) {
       return zone(player.level(), player.blockPosition());
    }
 
-   static RpData.Zone zone(ServerLevel world, BlockPos pos) {
+   public static RpData.Zone zone(ServerLevel world, BlockPos pos) {
       RpData data = data(world.getServer());
       return data == null
          ? null
@@ -399,7 +423,7 @@ public final class RpMod implements ModInitializer {
       player.handleExtraItemsCreatedOnUse(horn);
    }
 
-   static boolean validName(String name) {
+   public static boolean validName(String name) {
       return RpConfig.get().shared().validName(name);
    }
 
@@ -434,7 +458,7 @@ public final class RpMod implements ModInitializer {
       return null;
    }
 
-   static boolean point(ServerPlayer player, Profession.Stat stat) {
+   public static boolean point(ServerPlayer player, Profession.Stat stat) {
       RpData.Hero hero = hero(player);
       if (hero != null && hero.freePoints(stat.main()) > 0 && hero.stat(stat) < hero.base(stat) + 50) {
          hero.points.merge(stat, 1, Integer::sum);

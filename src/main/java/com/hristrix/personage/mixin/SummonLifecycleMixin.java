@@ -1,6 +1,6 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.CombatPassives;
+import com.hristrix.personage.ability.CombatPassives;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;

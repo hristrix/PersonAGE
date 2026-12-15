@@ -1,6 +1,6 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.StatPassives;
+import com.hristrix.personage.ability.StatPassives;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;

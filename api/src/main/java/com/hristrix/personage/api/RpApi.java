@@ -94,6 +94,26 @@ public interface RpApi {
 
    DungeonXpApi dungeons();
 
+   /** Id of the main class, for example {@code personage:warrior}. Unlike {@link Character#primary} it also covers add-on classes. */
+   default Optional<Identifier> primaryClass(UUID accountId) {
+      return Optional.empty();
+   }
+
+   default Optional<Identifier> secondaryClass(UUID accountId) {
+      return Optional.empty();
+   }
+
+   /**
+    * Rank in the active skill tree of a class, or 0 if the player does not have the class or has not entered the path.
+    *
+    * @param lane 0 for the shared skills, 1 for the upper path, 2 for the lower path
+    * @see com.hristrix.personage.api.content.SkillTree
+    */
+   default int skillRank(ServerPlayer player, Identifier characterClass, int lane) {
+      return 0;
+   }
+
+   /** {@code primary} and {@code secondary} are {@code null} for add-on classes; use {@link RpApi#primaryClass}. */
    public record Character(
       UUID accountId,
       UUID id,

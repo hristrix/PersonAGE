@@ -1,7 +1,7 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.Gameplay;
-import com.hristrix.personage.StatPassives;
+import com.hristrix.personage.ability.StatPassives;
+import com.hristrix.personage.gameplay.Gameplay;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ServerPlayer;

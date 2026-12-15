@@ -1,7 +1,7 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.Automation;
-import com.hristrix.personage.StatPassives;
+import com.hristrix.personage.ability.StatPassives;
+import com.hristrix.personage.gameplay.Automation;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;

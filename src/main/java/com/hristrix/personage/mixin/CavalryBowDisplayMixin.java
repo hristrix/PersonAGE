@@ -1,6 +1,6 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.StatPassives;
+import com.hristrix.personage.ability.StatPassives;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
 import net.minecraft.world.entity.ItemOwner;

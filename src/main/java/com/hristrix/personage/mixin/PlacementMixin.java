@@ -1,7 +1,7 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.Automation;
-import com.hristrix.personage.Gameplay;
+import com.hristrix.personage.gameplay.Automation;
+import com.hristrix.personage.gameplay.Gameplay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;

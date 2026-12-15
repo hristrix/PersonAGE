@@ -1,7 +1,7 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.CombatPassives;
-import com.hristrix.personage.StatPassives;
+import com.hristrix.personage.ability.CombatPassives;
+import com.hristrix.personage.ability.StatPassives;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;

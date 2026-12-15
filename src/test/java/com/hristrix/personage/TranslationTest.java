@@ -1,5 +1,16 @@
 package com.hristrix.personage;
 
+import com.hristrix.personage.ability.Horns;
+import com.hristrix.personage.character.Experience;
+import com.hristrix.personage.character.Profession;
+import com.hristrix.personage.character.SkillTrees;
+import com.hristrix.personage.command.RpCommands;
+import com.hristrix.personage.data.RpConfig;
+import com.hristrix.personage.data.RpData;
+import com.hristrix.personage.gameplay.Equipment;
+import com.hristrix.personage.quest.QuestCatalog;
+import com.hristrix.personage.text.RpText;
+import com.hristrix.personage.text.ServerLang;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -12,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,8 +113,24 @@ class TranslationTest {
    void builtKeysExist() throws IOException {
       Map<String, String> en = lang("en_us");
       List<RpText> texts = new ArrayList<>();
-      for (Profession profession : Profession.values()) {
+      for (Profession profession : Arrays.stream(Profession.values()).filter(Profession::builtIn).toList()) {
          texts.add(profession.text());
+      }
+
+      for (Profession.Stat stat : Profession.Stat.values()) {
+         texts.add(stat.shortText());
+      }
+      for (Equipment.Action action : Equipment.Action.values()) {
+         texts.add(action.text());
+      }
+      for (com.hristrix.personage.api.DungeonXpApi.Status status : com.hristrix.personage.api.DungeonXpApi.Status.values()) {
+         texts.add(RpText.tr("personage.dungeon.status." + status.name().toLowerCase(java.util.Locale.ROOT)));
+      }
+      for (com.hristrix.personage.api.DungeonXpApi.AwardStatus status : com.hristrix.personage.api.DungeonXpApi.AwardStatus.values()) {
+         texts.add(RpText.tr("personage.dungeon.award." + status.name().toLowerCase(java.util.Locale.ROOT)));
+      }
+      for (String direction : List.of("n", "ne", "e", "se", "s", "sw", "w", "nw")) {
+         texts.add(RpText.tr("personage.direction." + direction));
       }
 
       for (Experience.Source source : Experience.Source.values()) {
@@ -111,7 +139,10 @@ class TranslationTest {
 
       for (Horns.Horn horn : Horns.Horn.values()) {
          texts.add(RpText.tr("personage.horn.effect." + horn.id));
+         assertTrue(Language.getInstance().has("instrument.minecraft." + horn.id + "_goat_horn"), "vanilla horn name " + horn.id);
       }
+      assertTrue(Language.getInstance().has("entity.minecraft.ravager"));
+      assertTrue(Language.getInstance().has("entity.minecraft.vex"));
 
       for (String color : RpCommands.COLORS) {
          texts.add(RpText.tr("personage.color." + color));
@@ -164,7 +195,7 @@ class TranslationTest {
       ServerLang.use("bg_bg");
       try {
          // Texts exactly as 1.9.2 built them by concatenation.
-         assertEquals("Покана от Пловдив. Отвори K → Град.", RpText.tr("personage.city.notice.invited", "Пловдив").server());
+         assertEquals("Покана от Пловдив. Отвори K → Град.", RpText.tr("personage.city.notice.invited", "Пловдив", RpText.menuKey()).server());
          assertEquals("Новият консул на Пловдив е Иван.", RpText.tr("personage.city.notice.new_consul", "Пловдив", "Иван").server());
          assertEquals(
             "Изкопавай естествени блокове въглищна руда с подходяща кирка. Всеки блок носи 1 прогрес.",
@@ -176,7 +207,7 @@ class TranslationTest {
          assertEquals("Add-on quest", RpText.literal("Add-on quest").server());
          assertEquals("no.such.key", RpText.tr("no.such.key").server());
          ServerLang.use("en_us");
-         assertEquals("Invitation from Plovdiv. Open K → City.", RpText.tr("personage.city.notice.invited", "Plovdiv").server());
+         assertEquals("Invitation from Plovdiv. Open K → City.", RpText.tr("personage.city.notice.invited", "Plovdiv", RpText.menuKey()).server());
       } finally {
          ServerLang.use(RpConfig.get().serverLanguage());
       }
@@ -187,6 +218,34 @@ class TranslationTest {
       StringBuilder out = new StringBuilder();
       ServerLang.format("%2$s, %1$s: 50%% %s", List.of("a", "b"), out);
       assertEquals("b, a: 50% a", out.toString());
+   }
+
+   @Test
+   void questRequirementsKeepTranslationKeysAcrossTheWire() throws IOException {
+      QuestCatalog.Board board = new QuestCatalog.Board();
+      board.offered.add("WARRIOR-2-0");
+      QuestCatalog.Entry entry = QuestCatalog.view(new RpData(), board).getFirst();
+      QuestCatalog.Entry received = RpData.JSON.fromJson(RpData.JSON.toJson(entry), QuestCatalog.Entry.class);
+      RpText requirement = RpText.decode(received.requirement());
+      assertEquals("personage.stat.requirement", requirement.key());
+      assertEquals("8", requirement.args().getFirst().text());
+      assertEquals(Profession.Stat.AGI.shortText(), requirement.args().get(1));
+      assertKeys(requirement, lang("en_us"));
+      assertEquals(RpText.literal("8 AGI"), RpText.decode("8 AGI"), "legacy plain requirements remain readable");
+   }
+
+   @Test
+   void equipmentActionsResolveInBothLanguages() {
+      try {
+         ServerLang.use("en_us");
+         assertEquals("Mining", Equipment.Action.MINE.text().server());
+         assertEquals("Ranged", Equipment.Action.RANGED.text().server());
+         ServerLang.use("bg_bg");
+         assertEquals("Копаене", Equipment.Action.MINE.text().server());
+         assertEquals("Далечен бой", Equipment.Action.RANGED.text().server());
+      } finally {
+         ServerLang.use(RpConfig.get().serverLanguage());
+      }
    }
 
    @Test

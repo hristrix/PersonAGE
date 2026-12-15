@@ -1,25 +1,26 @@
 package com.hristrix.personage.client;
 
-import com.hristrix.personage.CityWire;
-import com.hristrix.personage.Equipment;
-import com.hristrix.personage.Horns;
-import com.hristrix.personage.Profession;
-import com.hristrix.personage.RpNetwork;
+import com.hristrix.personage.ability.Horns;
+import com.hristrix.personage.character.Profession;
+import com.hristrix.personage.city.CityWire;
+import com.hristrix.personage.client.screen.CharacterScreen;
+import com.hristrix.personage.client.screen.StatsScreen;
+import com.hristrix.personage.client.ui.MenuTabs;
+import com.hristrix.personage.client.ui.RpTheme;
+import com.hristrix.personage.gameplay.Equipment;
+import com.hristrix.personage.network.RpNetwork;
 import com.google.gson.Gson;
-import com.mojang.blaze3d.platform.InputConstants.Type;
 import java.util.List;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.EndTick;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.Disconnect;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.KeyMapping.Category;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
@@ -28,14 +29,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class RpClient implements ClientModInitializer {
-   static final Gson JSON = new Gson();
-   static RpNetwork.View view;
+   public static final Gson JSON = new Gson();
+   public static RpNetwork.View view;
    private static CharacterScreen draft;
 
    public void onInitializeClient() {
-      KeyMapping open = KeyMappingHelper.registerKeyMapping(
-         new KeyMapping("key.personage.menu", Type.KEYBOARD, com.mojang.blaze3d.platform.InputConstants.KEY_K, Category.register(Identifier.fromNamespaceAndPath("personage", "rp")))
-      );
+      RpKeys.register();
+      MenuTabs.load();
       ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, client) -> {
          view = null;
          draft = null;
@@ -73,7 +73,7 @@ public final class RpClient implements ClientModInitializer {
                client.gui.setScreen(draft == null ? (draft = new CharacterScreen()) : draft);
             }
 
-            while (open.consumeClick()) {
+            while (RpKeys.MENU.consumeClick()) {
                if (view.name() == null) {
                   client.gui.setScreen(draft == null ? (draft = new CharacterScreen()) : draft);
                } else if (client.gui.screen() instanceof StatsScreen screen) {
@@ -82,6 +82,10 @@ public final class RpClient implements ClientModInitializer {
                   client.gui.setScreen(new StatsScreen());
                }
             }
+
+            openTab(client, RpKeys.SKILLS, StatsScreen.SKILLS);
+            openTab(client, RpKeys.CITY, StatsScreen.CITY);
+            openTab(client, RpKeys.JOURNAL, StatsScreen.JOURNAL);
          }
       });
       ItemTooltipCallback.EVENT
@@ -114,8 +118,8 @@ public final class RpClient implements ClientModInitializer {
                   if (stack.is(Items.TIPPED_ARROW)) {
                      addRpTooltip(
                         lines,
-                        "Tipped Arrow · WIT "
-                           + Math.max(1, Equipment.potionThreshold(stack) - Math.clamp((long)(RpNetwork.clientRank(Profession.ENCHANTER, 1) - 30), 0, 4))
+                        RpTheme.t("personage.tooltip.tipped_arrow", Items.TIPPED_ARROW.getName(stack), Profession.Stat.WIT.shortText().component(),
+                           Math.max(1, Equipment.potionThreshold(stack) - Math.clamp((long)(RpNetwork.clientRank(Profession.ENCHANTER, 1) - 30), 0, 4)))
                      );
                   }
 
@@ -131,6 +135,14 @@ public final class RpClient implements ClientModInitializer {
                }
             }
          );
+   }
+
+   private static void openTab(Minecraft client, KeyMapping key, Identifier tab) {
+      while (key.consumeClick()) {
+         if (view.name() != null && client.gui.screen() == null) {
+            client.gui.setScreen(new StatsScreen(tab));
+         }
+      }
    }
 
    private static void addRpTooltip(List<Component> lines, String line) {
@@ -158,7 +170,7 @@ public final class RpClient implements ClientModInitializer {
       }
    }
 
-   static void send(RpNetwork.Input request) {
+   public static void send(RpNetwork.Input request) {
       ClientPlayNetworking.send(new RpNetwork.Request(JSON.toJson(request)));
    }
 

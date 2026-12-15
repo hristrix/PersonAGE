@@ -1,0 +1,14 @@
+{
+  "checks": "Native node count, draft allocation/refund, click/right-click/wheel shortcuts, locks, stats, confirmations, journal paging, quest acceptance, XP claims, zone count, field validation, save-on-close; browser bounds and image loading.",
+  "browserWidths": [
+    1440,
+    900,
+    640,
+    480,
+    360,
+    320
+  ],
+  "layoutCases": 60,
+  "failures": [],
+  "limitation": "Browser checks do not establish native 320×240 GUI-pixel parity. Minecraft font, narration, server state, and GUI-scale audit remain required."
+}

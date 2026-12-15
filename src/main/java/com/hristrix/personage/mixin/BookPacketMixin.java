@@ -1,7 +1,7 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.Gameplay;
-import com.hristrix.personage.XpActions;
+import com.hristrix.personage.gameplay.Gameplay;
+import com.hristrix.personage.gameplay.XpActions;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;

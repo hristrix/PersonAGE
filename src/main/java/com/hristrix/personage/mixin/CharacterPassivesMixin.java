@@ -1,7 +1,7 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.PotionPassives;
-import com.hristrix.personage.StatPassives;
+import com.hristrix.personage.ability.PotionPassives;
+import com.hristrix.personage.ability.StatPassives;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.world.effect.MobEffectInstance;

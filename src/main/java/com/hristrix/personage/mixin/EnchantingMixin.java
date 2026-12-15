@@ -1,10 +1,10 @@
 package com.hristrix.personage.mixin;
 
-import com.hristrix.personage.Gameplay;
-import com.hristrix.personage.Menus;
-import com.hristrix.personage.Profession;
-import com.hristrix.personage.StatPassives;
-import com.hristrix.personage.XpActions;
+import com.hristrix.personage.ability.StatPassives;
+import com.hristrix.personage.character.Profession;
+import com.hristrix.personage.gameplay.Gameplay;
+import com.hristrix.personage.gameplay.Menus;
+import com.hristrix.personage.gameplay.XpActions;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -77,7 +77,7 @@ abstract class EnchantingMixin {
 
                for (int i = 0; i < 3; i++) {
                   if (this.costs[i] > 0) {
-                     MutableComponent text = Component.literal(i + 1 + " · ");
+                     MutableComponent text = Component.translatable("personage.enchant.preview_option", i + 1);
 
                      for (EnchantmentInstance entry : this.getEnchantmentList(player.level().registryAccess(), source, i, this.costs[i])) {
                         text.append(Enchantment.getFullname(entry.enchantment(), entry.level())).append("  ");
