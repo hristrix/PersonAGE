@@ -84,6 +84,8 @@ public final class StatsScreen extends Screen {
    private int tabOffset;
    /** Whether the first tab still has to be told that it was opened. */
    private boolean opening = true;
+   /** Whether the tab column must turn to the group with the current tab, which was opened by a key. */
+   private boolean reveal = true;
    private final Set<Identifier> failedTabs = new HashSet<>();
    private Rect frame = new Rect(0, 0, 0, 0);
    private int headerBottom;
@@ -177,6 +179,9 @@ public final class StatsScreen extends Screen {
       if (shown.size() > capacity) {
          // More tabs than fit: the last slot turns to the next group.
          int size = capacity - 1;
+         if (this.reveal) {
+            this.tabOffset = Math.max(0, shown.indexOf(this.current())) / size * size;
+         }
          int from = this.tabOffset < shown.size() ? this.tabOffset : 0;
          int next = from + size < shown.size() ? from + size : 0;
          this.ui.button(tabs.bottom(20, 3), "…", () -> {
@@ -185,6 +190,7 @@ public final class StatsScreen extends Screen {
          }).hint(Component.translatable("personage.tab.more"));
          shown = shown.subList(from, Math.min(shown.size(), from + size));
       }
+      this.reveal = false;
       for (Tab entry : shown) {
          boolean open = entry == this.current();
          RpButton tab = this.ui.button(tabs.top(20, 3), entry.title.getString(), entry.icon, RpButton.Style.TAB, () -> this.open(entry));
@@ -218,7 +224,30 @@ public final class StatsScreen extends Screen {
    }
 
    private Tab current() {
-      return this.tabs.stream().filter(tab -> tab.id.equals(this.page) && tab.visible.getAsBoolean()).findFirst().orElse(this.tabs.getFirst());
+      Tab tab = this.visibleTab(this.page);
+      return tab == null ? this.tabs.getFirst() : tab;
+   }
+
+   private Tab visibleTab(Identifier id) {
+      return this.tabs.stream().filter(tab -> tab.id.equals(id) && tab.visible.getAsBoolean()).findFirst().orElse(null);
+   }
+
+   public boolean hasTab(Identifier id) {
+      return this.visibleTab(id) != null;
+   }
+
+   /** A tab's key switches to it, or closes the menu if it is already open. */
+   private boolean tabKey(Identifier id) {
+      Tab tab = id == null ? null : this.visibleTab(id);
+      if (tab == null) {
+         return false;
+      } else if (tab == this.current()) {
+         this.onClose();
+      } else {
+         this.reveal = true;
+         this.open(tab);
+      }
+      return true;
    }
 
    private void open(Tab tab) {
@@ -703,15 +732,17 @@ public final class StatsScreen extends Screen {
 
    @Override
    public boolean keyPressed(KeyEvent input) {
-      if (RpKeys.MENU.matches(input) && !(this.getFocused() instanceof EditBox)) {
+      if (this.getFocused() instanceof EditBox) {
+         return super.keyPressed(input);
+      } else if (RpKeys.MENU.matches(input)) {
          this.onClose();
          return true;
       } else {
-         return super.keyPressed(input);
+         return this.tabKey(RpKeys.tab(key -> key.matches(input))) || super.keyPressed(input);
       }
    }
 
-   /** The menu key may be bound to a mouse button. */
+   /** The menu and tab keys may be bound to a mouse button. */
    @Override
    public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick) {
       if (super.mouseClicked(click, doubleClick)) {
@@ -720,7 +751,7 @@ public final class StatsScreen extends Screen {
          this.onClose();
          return true;
       } else {
-         return false;
+         return this.tabKey(RpKeys.tab(key -> key.matchesMouse(click)));
       }
    }
 

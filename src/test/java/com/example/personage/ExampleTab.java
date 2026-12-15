@@ -34,6 +34,12 @@ public final class ExampleTab implements PersonageClientContent, MenuTab {
       return Items.PAPER;
    }
 
+   /** Its name is the translation key {@code key.example.notes}. */
+   @Override
+   public boolean keyBinding() {
+      return true;
+   }
+
    @Override
    public void build(TabCanvas canvas) {
       canvas.text(0, 0, canvas.width(), this.title(), Tone.HEADING);

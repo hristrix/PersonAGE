@@ -6,6 +6,7 @@
   "skill.example.hunter": "Hunter",
   "skill.example.scout": "Scout",
   "tab.example.notes": "Notes",
+  "key.example.notes": "Open notes",
   "tab.example.notes.clicks": "Notes written: %s",
   "tab.example.notes.add": "Write a note",
   "skill.example.tracking": "Tracking\nDescribe what each rank does.",

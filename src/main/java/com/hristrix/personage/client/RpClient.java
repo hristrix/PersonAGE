@@ -34,8 +34,8 @@ public final class RpClient implements ClientModInitializer {
    private static CharacterScreen draft;
 
    public void onInitializeClient() {
-      RpKeys.register();
       MenuTabs.load();
+      RpKeys.register();
       ClientPlayConnectionEvents.DISCONNECT.register((Disconnect)(handler, client) -> {
          view = null;
          draft = null;
@@ -83,9 +83,12 @@ public final class RpClient implements ClientModInitializer {
                }
             }
 
-            openTab(client, RpKeys.SKILLS, StatsScreen.SKILLS);
-            openTab(client, RpKeys.CITY, StatsScreen.CITY);
-            openTab(client, RpKeys.JOURNAL, StatsScreen.JOURNAL);
+            RpKeys.tabs().forEach((tab, key) -> openTab(client, key, tab));
+            while (RpKeys.INVISIBILITY.consumeClick()) {
+               if (view.name() != null && client.gui.screen() == null) {
+                  command("rp passive invis");
+               }
+            }
          }
       });
       ItemTooltipCallback.EVENT
@@ -140,7 +143,10 @@ public final class RpClient implements ClientModInitializer {
    private static void openTab(Minecraft client, KeyMapping key, Identifier tab) {
       while (key.consumeClick()) {
          if (view.name() != null && client.gui.screen() == null) {
-            client.gui.setScreen(new StatsScreen(tab));
+            StatsScreen screen = new StatsScreen(tab);
+            if (screen.hasTab(tab)) {
+               client.gui.setScreen(screen);
+            }
          }
       }
    }

@@ -203,6 +203,9 @@ public void build(TabCanvas canvas) {
   as small as about 280×160.
 * `build` runs again when the window is resized, so keep state in fields.
 * Use `add` for your own widgets and `paint` for custom drawing.
+* To give the tab its own key, override `keyBinding()` to return `true` and translate `key.<namespace>.<path>`, here
+  `key.example.notes`. The key is listed with PersonAGE's own and is unset until the player chooses one. It opens the
+  menu on your tab, switches to it, and closes the menu again.
 * A tab runs on the client only. Send your own packets if it needs data from the server.
 * A tab that throws an error shows a message instead, and the rest of the menu keeps working.
 

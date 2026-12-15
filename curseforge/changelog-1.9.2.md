@@ -22,7 +22,7 @@ This is a major update that replaces 0.1.0 with a full RP progression mod: class
 - **New interface:** a copper-and-ledger look that adapts to small windows
 - **Languages:** English and Bulgarian, shown in each player's own game language
 - **Server settings:** XP rate, daily reset, quest rewards, city size and more in `config/personage-server.json`
-- **Key bindings:** change the menu key, and set separate keys for skills, city and journal
+- **Key bindings:** change the menu key, and set keys to open or switch to skills, city and journal, or to turn the Warrior's invisibility talent on or off
 - **Data pack quests:** add your own daily quests with JSON files
 - **API:** other mods can add classes, skill trees, quests and menu tabs, read characters and award XP
 

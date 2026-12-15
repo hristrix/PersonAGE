@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -96,6 +97,7 @@ public class RpClientGameTest implements FabricClientGameTest {
          context.waitFor(client -> client.gui.screen() instanceof StatsScreen, 200);
          this.check("K opens StatsScreen", true, context.computeOnClient(c -> c.gui.screen() instanceof StatsScreen));
          this.shot(context, "stats-combat");
+         this.tabKeys(context);
          for (String tab : List.of("Умения", "Дневник")) {
             this.click(context, tab);
             this.shot(context, "stats-" + tab);
@@ -506,5 +508,25 @@ public class RpClientGameTest implements FabricClientGameTest {
             return "<" + e + ">";
          }
       });
+   }
+
+   /** With the menu open on Combat: a tab key switches, closes on the second press and opens the menu in the world. */
+   private void tabKeys(ClientGameTestContext context) {
+      KeyMapping journal = RpKeys.tabs().get(StatsScreen.JOURNAL);
+      context.runOnClient(c -> bind(journal, InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_J)));
+      context.getInput().pressKey(InputConstants.KEY_J);
+      context.waitTicks(3);
+      this.check("tab key switches tab", StatsScreen.JOURNAL.toString(), this.privateField(context, "page"));
+      context.getInput().pressKey(InputConstants.KEY_J);
+      context.waitFor(c -> c.gui.screen() == null, 100);
+      context.getInput().pressKey(InputConstants.KEY_J);
+      context.waitFor(c -> c.gui.screen() instanceof StatsScreen, 100);
+      this.check("tab key opens its tab", StatsScreen.JOURNAL.toString(), this.privateField(context, "page"));
+      context.runOnClient(c -> bind(journal, InputConstants.UNKNOWN));
+   }
+
+   private static void bind(KeyMapping key, InputConstants.Key input) {
+      key.setKey(input);
+      KeyMapping.resetMapping();
    }
 }

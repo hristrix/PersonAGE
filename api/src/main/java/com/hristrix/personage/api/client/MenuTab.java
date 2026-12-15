@@ -12,6 +12,15 @@ public interface MenuTab {
 
    Item icon();
 
+   /**
+    * Return {@code true} to list a key binding for this tab next to PersonAGE's own. Its name is the translation key
+    * {@code key.<namespace>.<path>} of the tab's id. It has no key until the player sets one. Read once, when the tab
+    * is registered.
+    */
+   default boolean keyBinding() {
+      return false;
+   }
+
    /** Checked each time the menu is laid out. */
    default boolean visible() {
       return true;

@@ -3,6 +3,7 @@ package com.hristrix.personage.client.ui;
 import com.hristrix.personage.RpMod;
 import com.hristrix.personage.api.client.MenuTab;
 import com.hristrix.personage.api.client.PersonageClientContent;
+import com.hristrix.personage.client.RpKeys;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
@@ -33,6 +34,9 @@ public final class MenuTabs {
       }
       if (TABS.stream().anyMatch(known -> known.id().equals(tab.id()))) {
          throw new IllegalArgumentException("Duplicate menu tab " + tab.id());
+      }
+      if (tab.keyBinding()) {
+         RpKeys.addTab(tab.id());
       }
       TABS.add(tab);
    }

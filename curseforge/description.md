@@ -4,7 +4,7 @@
 
 PersonAGE is a roleplay progression mod for Fabric. Your character has their own name, height, stats, skill trees and RP level, separate from vanilla experience. What you can wield, craft and brew depends on who you are, so players have a reason to rely on each other.
 
-Press **K** in game to open the RP menu. You can change the key, and set separate keys for skills, city and journal, in the Controls settings.
+Press **K** in game to open the RP menu. You can change the key, and set keys for skills, city, journal and the Warrior's invisibility talent, in the Controls settings.
 
 ## Your character
 
